@@ -1,0 +1,1351 @@
+// Timeline functions
+        function renderTimeline() {
+            const timeline = document.getElementById('timeline');
+            timeline.innerHTML = '';
+
+            // Group artists by year and month
+            const artistsByYear = {};
+            artists.forEach(artist => {
+                const date = new Date(artist.date);
+                const year = date.getFullYear();
+                const month = date.getMonth();
+                
+                if (!artistsByYear[year]) {
+                    artistsByYear[year] = {};
+                }
+                if (!artistsByYear[year][month]) {
+                    artistsByYear[year][month] = [];
+                }
+                artistsByYear[year][month].push(artist);
+            });
+
+            const months = [
+    'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
+    'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'
+];
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Timeline de Artistas</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #001122;
+            color: #ffffff;
+            overflow-x: hidden;
+            margin: 0;
+            padding: 0;
+            position: relative;
+        }
+
+        /* Background Images */
+        .background-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+
+        .bg-left {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 50%;
+            height: 100%;
+            background-image: url('https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=1920');
+            background-size: cover;
+            background-position: center right;
+            opacity: 0.3;
+        }
+
+        .bg-right {
+            position: absolute;
+            right: 0;
+            top: 0;
+            width: 50%;
+            height: 100%;
+            background-image: url('https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=1920');
+            background-size: cover;
+            background-position: center left;
+            opacity: 0.3;
+        }
+
+        .bg-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to right, 
+                rgba(0, 17, 34, 0.8) 0%, 
+                rgba(0, 17, 34, 0.9) 45%, 
+                rgba(0, 17, 34, 0.95) 50%, 
+                rgba(0, 17, 34, 0.9) 55%, 
+                rgba(0, 17, 34, 0.8) 100%);
+        }
+
+        /* Header */
+        .header {
+            background: #0a1929;
+            padding: 1rem 2rem;
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 1000;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+        }
+
+        .nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #64b5f6;
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .btn {
+            background: #1976d2;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn:hover {
+            background: #1565c0;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            border: 1px solid #64b5f6;
+        }
+
+        .btn-secondary:hover {
+            background: #64b5f6;
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-top: 80px;
+            padding: 0;
+            width: 100%;
+            position: relative;
+        }
+
+        /* Genre Headers */
+        .genre-headers {
+            position: fixed;
+            top: 100px;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            display: flex;
+            width: 100%;
+            padding: 0 2rem;
+            box-sizing: border-box;
+        }
+
+        .genre-left {
+            width: 48%;
+            text-align: right;
+            padding-right: 2rem;
+        }
+
+        .genre-right {
+            width: 48%;
+            text-align: left;
+            padding-left: 2rem;
+        }
+
+        .genre-title {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #64b5f6;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.8);
+            background: rgba(0, 17, 34, 0.7);
+            padding: 1rem 2rem;
+            border-radius: 15px;
+            display: inline-block;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(100, 181, 246, 0.3);
+        }
+
+        /* Timeline */
+        .timeline-container {
+            width: 100vw;
+            margin: 0;
+            position: relative;
+            height: 100vh;
+            overflow-y: auto;
+            scrollbar-width: thin;
+            scrollbar-color: #1976d2 rgba(0,0,0,0.3);
+            padding-top: 200px;
+        }
+
+        .timeline-container::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .timeline-container::-webkit-scrollbar-track {
+            background: rgba(0,0,0,0.3);
+        }
+
+        .timeline-container::-webkit-scrollbar-thumb {
+            background: #1976d2;
+            border-radius: 4px;
+        }
+
+        .timeline {
+            position: relative;
+            padding: 2rem 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 200vh;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 50%;
+            top: 0;
+            bottom: 0;
+            width: 6px;
+            background: linear-gradient(180deg, #64b5f6, #1976d2, #64b5f6);
+            transform: translateX(-50%);
+            z-index: 1;
+            box-shadow: 0 0 20px rgba(100, 181, 246, 0.5);
+        }
+
+        .timeline-point {
+            position: relative;
+            margin: 3rem 0;
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            width: 100%;
+            justify-content: center;
+        }
+
+        .year-point {
+            width: 100px;
+            height: 100px;
+            background: linear-gradient(45deg, #1976d2, #64b5f6);
+            border: 8px solid rgba(0, 17, 34, 0.9);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+            font-weight: bold;
+            box-shadow: 0 8px 32px rgba(100, 181, 246, 0.5);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            z-index: 15;
+        }
+
+        .year-point:hover {
+            transform: scale(1.1);
+            box-shadow: 0 12px 40px rgba(100, 181, 246, 0.8);
+        }
+
+        .month-point {
+            width: 40px;
+            height: 40px;
+            background: #1976d2;
+            border: 4px solid rgba(0, 17, 34, 0.9);
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            margin: 2rem 0;
+            z-index: 15;
+        }
+
+        .month-point:hover {
+            transform: scale(1.2);
+            background: #64b5f6;
+            box-shadow: 0 0 15px rgba(100, 181, 246, 0.5);
+        }
+
+        .month-point.has-artist {
+            background: #ff6b35;
+            box-shadow: 0 0 10px rgba(255, 107, 53, 0.4);
+        }
+
+        .month-point.has-artist:hover {
+            background: #ff8a65;
+            transform: scale(1.3);
+            box-shadow: 0 0 20px rgba(255, 107, 53, 0.6);
+        }
+
+        /* Artist Names */
+        .artist-names {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            max-width: 200px;
+        }
+
+        .artist-names.left {
+            right: 80px;
+            text-align: right;
+        }
+
+        .artist-names.right {
+            left: 80px;
+            text-align: left;
+        }
+
+        .artist-name {
+            background: rgba(0, 17, 34, 0.8);
+            color: #64b5f6;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(100, 181, 246, 0.3);
+            backdrop-filter: blur(5px);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .artist-name:hover {
+            background: rgba(100, 181, 246, 0.2);
+            transform: scale(1.05);
+            box-shadow: 0 4px 15px rgba(100, 181, 246, 0.3);
+            color: white;
+            max-width: 300px;
+            white-space: normal;
+            text-overflow: unset;
+            overflow: visible;
+            z-index: 20;
+        }
+
+        .artist-names:hover {
+            z-index: 25;
+        }
+
+        .artist-names:hover .artist-name {
+            white-space: normal;
+            overflow: visible;
+            text-overflow: unset;
+        }
+
+        .info-balloon {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(10, 25, 41, 0.95);
+            border: 2px solid #1565c0;
+            border-radius: 20px;
+            padding: 1.5rem;
+            width: 500px;
+            max-width: 90vw;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.8);
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+            z-index: 1000;
+            backdrop-filter: blur(15px);
+        }
+
+        .info-balloon.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .balloon-close {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            background: none;
+            border: none;
+            color: #64b5f6;
+            font-size: 1.5rem;
+            cursor: pointer;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+        }
+
+        .balloon-close:hover {
+            background: rgba(100, 181, 246, 0.2);
+            transform: scale(1.1);
+        }
+
+        .balloon-content {
+            display: flex;
+            gap: 1.5rem;
+            align-items: flex-start;
+        }
+
+        .balloon-image {
+            width: 40%;
+            height: 120px;
+            background: #1565c0;
+            border-radius: 15px;
+            background-size: cover;
+            background-position: center;
+            flex-shrink: 0;
+        }
+
+        .balloon-info {
+            width: 60%;
+            flex-grow: 1;
+        }
+
+        .balloon-title {
+            font-size: 1.3rem;
+            font-weight: bold;
+            margin-bottom: 0.8rem;
+            color: #64b5f6;
+        }
+
+        .balloon-description {
+            font-size: 0.95rem;
+            color: #b0bec5;
+            margin-bottom: 1.5rem;
+            line-height: 1.4;
+        }
+
+        .balloon-btn {
+            background: linear-gradient(45deg, #1976d2, #64b5f6);
+            color: white;
+            border: none;
+            padding: 0.8rem 1.5rem;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .balloon-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(100, 181, 246, 0.4);
+        }
+
+        .month-label {
+            position: absolute;
+            right: 50px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: #0a1929;
+            color: #64b5f6;
+            padding: 0.3rem 0.8rem;
+            border-radius: 10px;
+            font-size: 0.8rem;
+            border: 1px solid #1565c0;
+            opacity: 0;
+            transition: all 0.3s ease;
+        }
+
+        .month-point:hover .month-label {
+            opacity: 1;
+        }
+
+        .timeline-card {
+            background: #0a1929;
+            border-radius: 15px;
+            padding: 1.5rem;
+            max-width: 400px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+            border: 1px solid #1565c0;
+            transition: all 0.3s ease;
+            opacity: 0.8;
+            transform: scale(0.95);
+            margin: 1rem;
+            display: none;
+        }
+
+        .timeline-card.show {
+            display: block;
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .timeline-card:hover {
+            transform: scale(1.05);
+            opacity: 1;
+            box-shadow: 0 12px 48px rgba(100, 181, 246, 0.2);
+        }
+
+        .card-content {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .card-image {
+            width: 40%;
+            height: 120px;
+            background: #1565c0;
+            border-radius: 10px;
+            background-size: cover;
+            background-position: center;
+        }
+
+        .card-info {
+            width: 60%;
+        }
+
+        .card-title {
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+            color: #64b5f6;
+        }
+
+        .card-description {
+            font-size: 0.9rem;
+            color: #b0bec5;
+            margin-bottom: 1rem;
+            line-height: 1.4;
+        }
+
+        .card-btn {
+            background: linear-gradient(45deg, #1976d2, #64b5f6);
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: all 0.3s ease;
+        }
+
+        .card-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(100, 181, 246, 0.4);
+        }
+
+        /* Auth Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 2000;
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-content {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: #0a1929;
+            padding: 2rem;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 400px;
+            border: 1px solid #1565c0;
+        }
+
+        .modal-header {
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .modal-title {
+            font-size: 1.5rem;
+            color: #64b5f6;
+            margin-bottom: 0.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #b0bec5;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 0.75rem;
+            background: #001122;
+            border: 1px solid #1565c0;
+            border-radius: 5px;
+            color: white;
+            font-size: 1rem;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #64b5f6;
+            box-shadow: 0 0 10px rgba(100, 181, 246, 0.3);
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            background: none;
+            border: none;
+            color: #64b5f6;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        /* Admin Panel */
+        .admin-panel {
+            display: none;
+            background: #0a1929;
+            border-radius: 15px;
+            padding: 2rem;
+            margin: 2rem auto;
+            max-width: 800px;
+            border: 1px solid #1565c0;
+        }
+
+        .admin-header {
+            text-align: center;
+            margin-bottom: 2rem;
+            color: #64b5f6;
+        }
+
+        .admin-form {
+            display: grid;
+            gap: 1rem;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        /* Blog View */
+        .blog-container {
+            display: none;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .blog-header {
+            background: #0a1929;
+            padding: 2rem;
+            border-radius: 15px;
+            margin-bottom: 2rem;
+            text-align: center;
+            border: 1px solid #1565c0;
+        }
+
+        .blog-posts {
+            display: grid;
+            gap: 2rem;
+        }
+
+        .blog-post {
+            background: #0a1929;
+            padding: 1.5rem;
+            border-radius: 15px;
+            border: 1px solid #1565c0;
+        }
+
+        .post-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid #1565c0;
+        }
+
+        .post-avatar {
+            width: 40px;
+            height: 40px;
+            background: #1565c0;
+            border-radius: 50%;
+        }
+
+        .post-info h4 {
+            color: #64b5f6;
+            margin-bottom: 0.2rem;
+        }
+
+        .post-info span {
+            color: #b0bec5;
+            font-size: 0.8rem;
+        }
+
+        .post-content {
+            margin-bottom: 1rem;
+        }
+
+        .post-media {
+            width: 100%;
+            height: 200px;
+            background: #1565c0;
+            border-radius: 10px;
+            margin: 1rem 0;
+            background-size: cover;
+            background-position: center;
+        }
+
+        .post-actions {
+            display: flex;
+            gap: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid #1565c0;
+        }
+
+        .post-action {
+            background: none;
+            border: none;
+            color: #b0bec5;
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: 5px;
+            transition: all 0.3s ease;
+        }
+
+        .post-action:hover {
+            background: #1565c0;
+            color: white;
+        }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .timeline-container {
+                max-width: 100%;
+                padding: 0 1rem;
+            }
+            
+            .year-point {
+                width: 60px;
+                height: 60px;
+                font-size: 1rem;
+            }
+            
+            .month-point {
+                width: 25px;
+                height: 25px;
+            }
+            
+            .info-balloon {
+                width: 280px;
+                left: 40px;
+            }
+            
+            .balloon-content {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .balloon-image, .balloon-info {
+                width: 100%;
+            }
+            
+            .balloon-image {
+                height: 60px;
+                margin-bottom: 0.5rem;
+            }
+            
+            .month-label {
+                right: 40px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Background -->
+    <div class="background-container">
+        <div class="bg-left" id="bgLeft"></div>
+        <div class="bg-right" id="bgRight"></div>
+        <div class="bg-overlay"></div>
+    </div>
+
+    <!-- Header -->
+    <div class="header">
+        <nav class="nav">
+            <div class="logo">ArtistTimeline</div>
+            <div class="nav-buttons">
+                <button class="btn btn-secondary" onclick="showLogin()">Iniciar Sesión</button>
+                <button class="btn" onclick="showRegister()">Registrarse</button>
+                <button class="btn" onclick="showAdminLogin()">Admin</button>
+            </div>
+        </nav>
+    </div>
+
+    <!-- Genre Headers -->
+    <div class="genre-headers">
+        <div class="genre-left">
+            <div class="genre-title">Leyendas del Rock</div>
+        </div>
+        <div class="genre-right">
+            <div class="genre-title">Leyendas de la Salsa</div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Timeline View -->
+        <div id="timelineView" class="timeline-container">
+            <div class="timeline" id="timeline">
+                <!-- Timeline items will be generated here -->
+            </div>
+        </div>
+
+        <!-- Admin Panel -->
+        <div id="adminPanel" class="admin-panel">
+            <div class="admin-header">
+                <h2>Panel de Administración</h2>
+                <p>Gestiona artistas y contenido</p>
+            </div>
+            <form class="admin-form" onsubmit="addArtist(event)">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Nombre del Artista</label>
+                        <input type="text" class="form-input" id="artistName" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Fecha</label>
+                        <input type="date" class="form-input" id="artistDate" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Género Musical</label>
+                        <select class="form-input" id="artistGenre" required>
+                            <option value="salsa">Salsa</option>
+                            <option value="rock">Rock</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">URL de Imagen</label>
+                        <input type="url" class="form-input" id="artistImage" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Descripción</label>
+                    <textarea class="form-input" id="artistDescription" rows="3" required></textarea>
+                </div>
+                <button type="submit" class="btn">Agregar Artista</button>
+                
+                <hr style="margin: 2rem 0; border-color: #1565c0;">
+                
+                <h3 style="color: #64b5f6; margin-bottom: 1rem;">Cambiar Fondos</h3>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Fondo Izquierdo (Salsa)</label>
+                        <input type="url" class="form-input" id="bgLeftUrl" placeholder="URL de imagen para el lado izquierdo">
+                        <button type="button" class="btn" style="margin-top: 0.5rem;" onclick="changeBackground('left', document.getElementById('bgLeftUrl').value)">Cambiar</button>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Fondo Derecho (Rock)</label>
+                        <input type="url" class="form-input" id="bgRightUrl" placeholder="URL de imagen para el lado derecho">
+                        <button type="button" class="btn" style="margin-top: 0.5rem;" onclick="changeBackground('right', document.getElementById('bgRightUrl').value)">Cambiar</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <!-- Blog View -->
+        <div id="blogView" class="blog-container">
+            <div class="blog-header">
+                <h2 id="blogTitle">Blog del Artista</h2>
+                <p id="blogDescription">Explora el mundo creativo</p>
+                <button class="btn" onclick="showTimeline()">← Volver al Timeline</button>
+            </div>
+            <div class="blog-posts" id="blogPosts">
+                <!-- Blog posts will be generated here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Auth Modal -->
+    <div id="authModal" class="modal">
+        <div class="modal-content">
+            <button class="close-btn" onclick="closeModal()">&times;</button>
+            <div class="modal-header">
+                <h2 class="modal-title" id="modalTitle">Iniciar Sesión</h2>
+                <p id="modalSubtitle">Accede para explorar los blogs</p>
+            </div>
+            <form id="authForm" onsubmit="handleAuth(event)">
+                <div class="form-group">
+                    <label class="form-label">Email o Teléfono</label>
+                    <input type="text" class="form-input" id="authInput" required>
+                </div>
+                <div id="otpGroup" class="form-group" style="display: none;">
+                    <label class="form-label">Código OTP</label>
+                    <input type="text" class="form-input" id="otpInput" maxlength="6">
+                </div>
+                <button type="submit" class="btn" id="authSubmit">Continuar</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Data storage (simulated database)
+        let artists = [
+            {
+                id: 1,
+                name: "Celia Cruz",
+                date: "2024-01-15",
+                description: "La Reina de la Salsa, la voz más icónica de la música latina",
+                image: "https://images.unsplash.com/photo-1494790108755-2616c6d4e349?w=150",
+                genre: "salsa",
+                posts: [
+                    {
+                        id: 1,
+                        content: "¡Azúcar! La energía de la salsa nunca muere. Cada presentación es una celebración de la vida.",
+                        media: "https://images.unsplash.com/photo-1541961017774-22349e4a1262?w=400",
+                        timestamp: "2024-01-20",
+                        likes: 145,
+                        reblogs: 52
+                    }
+                ]
+            },
+            {
+                id: 2,
+                name: "Freddie Mercury",
+                date: "2024-03-22",
+                description: "El legendario vocalista de Queen, icono del rock mundial",
+                image: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150",
+                genre: "rock",
+                posts: [
+                    {
+                        id: 2,
+                        content: "The show must go on! El rock es eterno, es la expresión más pura del alma humana.",
+                        media: "https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=400",
+                        timestamp: "2024-03-25",
+                        likes: 278,
+                        reblogs: 123
+                    }
+                ]
+            },
+            {
+                id: 3,
+                name: "Héctor Lavoe",
+                date: "2024-02-10",
+                description: "El Cantante de los Cantantes, leyenda de la salsa boricua",
+                image: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150",
+                genre: "salsa",
+                posts: []
+            },
+            {
+                id: 4,
+                name: "David Bowie",
+                date: "2024-05-18",
+                description: "El Duque Blanco, innovador y genio del rock glam",
+                image: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150",
+                genre: "rock",
+                posts: []
+            }
+        ];
+
+        let currentUser = null;
+        let isAdmin = false;
+        let authMode = 'login';
+        let otpSent = false;
+        let currentBalloon = null;
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            renderTimeline();
+        });
+
+        // Timeline functions
+        function renderTimeline() {
+            const timeline = document.getElementById('timeline');
+            timeline.innerHTML = '';
+
+            // Group artists by year and month
+            const artistsByYear = {};
+            artists.forEach(artist => {
+                const date = new Date(artist.date);
+                const year = date.getFullYear();
+                const month = date.getMonth();
+                
+                if (!artistsByYear[year]) {
+                    artistsByYear[year] = {};
+                }
+                if (!artistsByYear[year][month]) {
+                    artistsByYear[year][month] = [];
+                }
+                artistsByYear[year][month].push(artist);
+            });
+
+            const months = [
+                'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
+                'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'
+            ];
+
+            // Render timeline vertically
+            const years = Object.keys(artistsByYear).sort();
+            
+            years.forEach(year => {
+                // Year point
+                const yearPoint = document.createElement('div');
+                yearPoint.className = 'timeline-point';
+                yearPoint.innerHTML = `<div class="year-point">${year}</div>`;
+                timeline.appendChild(yearPoint);
+
+                // Month points for this year
+                for (let month = 0; month < 12; month++) {
+                    const monthPoint = document.createElement('div');
+                    monthPoint.className = 'timeline-point';
+                    
+                    const hasArtists = artistsByYear[year] && artistsByYear[year][month];
+                    const monthClass = hasArtists ? 'month-point has-artist' : 'month-point';
+                    
+                    let artistNamesHtml = '';
+                    if (hasArtists) {
+                        const salsaArtists = artistsByYear[year][month].filter(a => a.genre === 'salsa');
+                        const rockArtists = artistsByYear[year][month].filter(a => a.genre === 'rock');
+                        
+                        if (salsaArtists.length > 0) {
+                            artistNamesHtml += `<div class="artist-names left">`;
+                            salsaArtists.forEach(artist => {
+                                artistNamesHtml += `<div class="artist-name" onclick="showArtistBalloon(${artist.id})" onmouseover="showArtistBalloon(${artist.id})">${artist.name}</div>`;
+                            });
+                            artistNamesHtml += `</div>`;
+                        }
+                        
+                        if (rockArtists.length > 0) {
+                            artistNamesHtml += `<div class="artist-names right">`;
+                            rockArtists.forEach(artist => {
+                                artistNamesHtml += `<div class="artist-name" onclick="showArtistBalloon(${artist.id})" onmouseover="showArtistBalloon(${artist.id})">${artist.name}</div>`;
+                            });
+                            artistNamesHtml += `</div>`;
+                        }
+                    }
+
+                    monthPoint.innerHTML = `
+                        <div class="${monthClass}"></div>
+                        ${artistNamesHtml}
+                    `;
+
+                    timeline.appendChild(monthPoint);
+                }
+            });
+
+            // Add balloon container
+            const balloonContainer = document.createElement('div');
+            balloonContainer.innerHTML = `
+                <div class="info-balloon" id="infoBalloon">
+                    <button class="balloon-close" onclick="closeBalloon()">&times;</button>
+                    <div class="balloon-content">
+                        <div class="balloon-image" id="balloonImage"></div>
+                        <div class="balloon-info">
+                            <div class="balloon-title" id="balloonTitle"></div>
+                            <div class="balloon-description" id="balloonDescription"></div>
+                            <button class="balloon-btn" id="balloonBtn" onclick="accessBlogFromBalloon()">Ver Blog</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(balloonContainer);
+
+            // Add some extra space at the end
+            const spacer = document.createElement('div');
+            spacer.style.height = '200px';
+            timeline.appendChild(spacer);
+        }
+
+        function showArtistBalloon(artistId) {
+            const artist = artists.find(a => a.id === artistId);
+            if (!artist) return;
+
+            currentBalloon = artistId;
+            
+            document.getElementById('balloonImage').style.backgroundImage = `url('${artist.image}')`;
+            document.getElementById('balloonTitle').textContent = artist.name;
+            document.getElementById('balloonDescription').textContent = artist.description;
+            document.getElementById('balloonBtn').onclick = () => accessBlog(artistId);
+            
+            document.getElementById('infoBalloon').classList.add('show');
+        }
+
+        function closeBalloon() {
+            document.getElementById('infoBalloon').classList.remove('show');
+            currentBalloon = null;
+        }
+
+        function accessBlogFromBalloon() {
+            if (currentBalloon) {
+                accessBlog(currentBalloon);
+                closeBalloon();
+            }
+        }
+
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            const months = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
+                          'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+            return `${date.getDate()} de ${months[date.getMonth()]}`;
+        }
+
+        function toggleCard(artistId) {
+            const card = document.getElementById(`card-${artistId}`);
+            if (card) {
+                card.style.transform = card.style.transform === 'scale(1.1)' ? 'scale(0.95)' : 'scale(1.1)';
+            }
+        }
+
+        function accessBlog(artistId) {
+            if (!currentUser && !isAdmin) {
+                showLogin();
+                return;
+            }
+            showBlog(artistId);
+        }
+
+        function showBlog(artistId) {
+            const artist = artists.find(a => a.id === artistId);
+            if (!artist) return;
+
+            document.getElementById('timelineView').style.display = 'none';
+            document.getElementById('adminPanel').style.display = 'none';
+            document.getElementById('blogView').style.display = 'block';
+
+            document.getElementById('blogTitle').textContent = `Blog de ${artist.name}`;
+            document.getElementById('blogDescription').textContent = artist.description;
+
+            renderBlogPosts(artist.posts);
+        }
+
+        function renderBlogPosts(posts) {
+            const blogPosts = document.getElementById('blogPosts');
+            blogPosts.innerHTML = '';
+
+            posts.forEach(post => {
+                const postEl = document.createElement('div');
+                postEl.className = 'blog-post';
+                postEl.innerHTML = `
+                    <div class="post-header">
+                        <div class="post-avatar"></div>
+                        <div class="post-info">
+                            <h4>Artista</h4>
+                            <span>${formatDate(post.timestamp)}</span>
+                        </div>
+                    </div>
+                    <div class="post-content">
+                        <p>${post.content}</p>
+                        ${post.media ? `<div class="post-media" style="background-image: url('${post.media}')"></div>` : ''}
+                    </div>
+                    <div class="post-actions">
+                        <button class="post-action">❤️ ${post.likes}</button>
+                        <button class="post-action">🔄 ${post.reblogs}</button>
+                        <button class="post-action">💬 Comentar</button>
+                        <button class="post-action">📤 Compartir</button>
+                    </div>
+                `;
+                blogPosts.appendChild(postEl);
+            });
+        }
+
+        function showTimeline() {
+            document.getElementById('blogView').style.display = 'none';
+            document.getElementById('adminPanel').style.display = 'none';
+            document.getElementById('timelineView').style.display = 'block';
+        }
+
+        // Auth functions
+        function showLogin() {
+            authMode = 'login';
+            document.getElementById('modalTitle').textContent = 'Iniciar Sesión';
+            document.getElementById('modalSubtitle').textContent = 'Accede para explorar los blogs';
+            document.getElementById('authSubmit').textContent = 'Continuar';
+            document.getElementById('authModal').style.display = 'block';
+            resetAuthForm();
+        }
+
+        function showRegister() {
+            authMode = 'register';
+            document.getElementById('modalTitle').textContent = 'Registrarse';
+            document.getElementById('modalSubtitle').textContent = 'Únete a nuestra comunidad';
+            document.getElementById('authSubmit').textContent = 'Registrarse';
+            document.getElementById('authModal').style.display = 'block';
+            resetAuthForm();
+        }
+
+        function showAdminLogin() {
+            authMode = 'admin';
+            document.getElementById('modalTitle').textContent = 'Acceso Administrativo';
+            document.getElementById('modalSubtitle').textContent = 'Ingresa tus credenciales de admin';
+            document.getElementById('authInput').placeholder = 'Usuario: Juang';
+            document.getElementById('authSubmit').textContent = 'Ingresar';
+            document.getElementById('authModal').style.display = 'block';
+            resetAuthForm();
+        }
+
+        function resetAuthForm() {
+            document.getElementById('authInput').value = '';
+            document.getElementById('otpInput').value = '';
+            document.getElementById('otpGroup').style.display = 'none';
+            otpSent = false;
+        }
+
+        function handleAuth(event) {
+            event.preventDefault();
+            const input = document.getElementById('authInput').value;
+            const otpInput = document.getElementById('otpInput').value;
+
+            if (authMode === 'admin') {
+                if (input === 'Juang' && document.getElementById('otpInput').value === 'Ju4nj0s3') {
+                    isAdmin = true;
+                    currentUser = 'admin';
+                    closeModal();
+                    showAdminPanel();
+                } else if (!otpSent) {
+                    // Simulate password input
+                    document.getElementById('otpGroup').style.display = 'block';
+                    document.getElementById('otpInput').placeholder = 'Contraseña';
+                    document.getElementById('otpInput').type = 'password';
+                    otpSent = true;
+                } else {
+                    alert('Credenciales incorrectas');
+                }
+                return;
+            }
+
+            if (!otpSent) {
+                // Validate email or phone
+                const isEmail = input.includes('@');
+                const isPhone = /^\d{10}$/.test(input.replace(/\D/g, ''));
+                
+                if (!isEmail && !isPhone) {
+                    alert('Por favor ingresa un email válido o número de teléfono de 10 dígitos');
+                    return;
+                }
+
+                // Simulate OTP send
+                document.getElementById('otpGroup').style.display = 'block';
+                document.getElementById('authSubmit').textContent = 'Verificar';
+                otpSent = true;
+                alert(`Código OTP enviado a ${input}`);
+            } else {
+                // Verify OTP
+                if (otpInput.length === 6) {
+                    currentUser = input;
+                    closeModal();
+                    alert('¡Bienvenido! Ahora puedes acceder a todos los blogs.');
+                } else {
+                    alert('Por favor ingresa un código OTP válido de 6 dígitos');
+                }
+            }
+        }
+
+        function closeModal() {
+            document.getElementById('authModal').style.display = 'none';
+            resetAuthForm();
+        }
+
+        // Admin functions
+        function showAdminPanel() {
+            document.getElementById('timelineView').style.display = 'none';
+            document.getElementById('blogView').style.display = 'none';
+            document.getElementById('adminPanel').style.display = 'block';
+        }
+
+        function addArtist(event) {
+            event.preventDefault();
+            
+            const newArtist = {
+                id: artists.length + 1,
+                name: document.getElementById('artistName').value,
+                date: document.getElementById('artistDate').value,
+                description: document.getElementById('artistDescription').value,
+                image: document.getElementById('artistImage').value,
+                genre: document.getElementById('artistGenre').value,
+                posts: []
+            };
+
+            artists.push(newArtist);
+            renderTimeline();
+            showTimeline();
+            
+            // Reset form
+            document.getElementById('artistName').value = '';
+            document.getElementById('artistDate').value = '';
+            document.getElementById('artistDescription').value = '';
+            document.getElementById('artistImage').value = '';
+            document.getElementById('artistGenre').value = 'salsa';
+            
+            alert('Artista agregado exitosamente');
+        }
+
+        // Background management
+        function changeBackground(side, imageUrl) {
+            if (side === 'left') {
+                document.getElementById('bgLeft').style.backgroundImage = `url('${imageUrl}')`;
+            } else {
+                document.getElementById('bgRight').style.backgroundImage = `url('${imageUrl}')`;
+            }
+        }
+
+        // Event listeners
+        document.addEventListener('click', function(e) {
+            if (e.target === document.getElementById('authModal')) {
+                closeModal();
+            }
+            if (e.target === document.getElementById('infoBalloon')) {
+                closeBalloon();
+            }
+        });
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeModal();
+                closeBalloon();
+            }
+        });
+    </script>
+</body>
+</html>
